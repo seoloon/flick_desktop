@@ -19,6 +19,10 @@
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square"></a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/flick-banner.png" alt="Flick: a shelf of posters, one lifted in focus, with a Resume bar under it" width="100%">
+</p>
+
 ---
 
 ## Why Flick
