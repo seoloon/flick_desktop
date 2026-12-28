@@ -421,6 +421,15 @@ export function PlayerView({
   const frame = useMode((s) => s.frame);
   const store = useMemo(() => createPlayerStore(), []);
   const phase = store.state((s) => s.phase);
+  // mpv keeps both delays from one file to the next, and a new engine has none:
+  // each load gets this player's values, zero included.
+  const loaded = phase === "playing" || phase === "paused" || phase === "buffering";
+  useEffect(() => {
+    if (!loaded) return;
+    const { audioDelayMs, subtitleDelayMs } = store.state.getState();
+    void api.playerCommand({ type: "setAudioDelay", ms: audioDelayMs });
+    void api.playerCommand({ type: "setSubtitleDelay", ms: subtitleDelayMs });
+  }, [loaded, store]);
   const started = store.state((s) => s.started);
   const duration = store.state((s) => s.duration);
   const error = store.state((s) => s.error);

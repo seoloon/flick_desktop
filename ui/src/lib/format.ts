@@ -73,6 +73,13 @@ export function channelsLabel(n: number): string {
   return ({ 1: "Mono", 2: "Stereo", 6: "5.1", 7: "6.1", 8: "7.1" } as Record<number, string>)[n] ?? `${n} ch`;
 }
 
+/** A sound or subtitle delay: "0 s", "+0.3 s", "−1.2 s". */
+export function delayLabel(ms: number): string {
+  const tenths = Math.round(ms / 100);
+  if (tenths === 0) return "0 s";
+  return `${tenths > 0 ? "+" : "−"}${(Math.abs(tenths) / 10).toFixed(1)} s`;
+}
+
 export function resolutionLabel(w: number, h: number): string {
   if (w >= 7000) return "8K";
   if (w >= 3200 || h >= 2000) return "4K";

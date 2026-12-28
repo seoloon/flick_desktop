@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bitrate, channelsLabel, clock, duration, resolutionLabel } from "./format";
+import { bitrate, channelsLabel, clock, delayLabel, duration, resolutionLabel } from "./format";
 
 describe("time formatting", () => {
   it("formats runtimes in hours and minutes", () => {
@@ -16,6 +16,10 @@ describe("time formatting", () => {
 });
 
 describe("technical labels", () => {
+  it("signs delays in tenths of a second", () => {
+    expect([0, 300, -1200, -10_000].map(delayLabel)).toEqual(["0 s", "+0.3 s", "−1.2 s", "−10.0 s"]);
+  });
+
   it("names resolutions by class, not exact size", () => {
     expect(resolutionLabel(3840, 1600)).toBe("4K");
     expect(resolutionLabel(1920, 800)).toBe("1080p");

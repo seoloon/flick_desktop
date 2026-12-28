@@ -20,6 +20,9 @@ export type PlayerState = {
   buffered: number;
   volume: number;
   muted: boolean;
+  /** Positive: later than the picture. Viewing choices for this player, sent again after each load. */
+  audioDelayMs: number;
+  subtitleDelayMs: number;
   tracks: Track[];
   chapters: Chapter[];
   decision: PlaybackDecision | null;
@@ -35,6 +38,8 @@ export function createPlayerStore() {
     buffered: 0,
     volume: 100,
     muted: false,
+    audioDelayMs: 0,
+    subtitleDelayMs: 0,
     tracks: [],
     chapters: [],
     decision: null,

@@ -20,7 +20,7 @@ import type { LiveStats } from "@/ipc/bindings/LiveStats";
 import type { ServerDescriptor } from "@/ipc/bindings/ServerDescriptor";
 import type { Track } from "@/ipc/bindings/Track";
 import type { TrackType } from "@/ipc/bindings/TrackType";
-import { bitrate, channelsLabel } from "@/lib/format";
+import { bitrate, channelsLabel, delayLabel } from "@/lib/format";
 import { focusSpring, panelSpring } from "@/lib/motion";
 import { DISPLAY_NOTE, DISPLAY_TOP, QUALITY_TIERS, displaySelected, displayTiers, qualityText, qualityTier } from "@/lib/quality";
 import { flushSettings, updateSettings, useSettings } from "@/lib/settings";
@@ -224,6 +224,29 @@ function Boost({ bitstream }: { bitstream: boolean }) {
   );
 }
 
+/** Shifts the sound or the subtitles against the picture, by 0.1 s up to ±10 s. */
+function Delay({ store, kind }: { store: PlayerStore; kind: "audio" | "sub" }) {
+  const key = kind === "audio" ? "audioDelayMs" : "subtitleDelayMs";
+  const value = store.state((s) => s[key]);
+  return (
+    <CompactRows>
+      <SliderRow
+        label={kind === "audio" ? "Audio delay" : "Subtitle delay"}
+        hint={kind === "audio" ? "Positive: the sound comes later." : "Positive: the subtitles come later."}
+        value={value}
+        min={-10_000}
+        max={10_000}
+        step={100}
+        format={delayLabel}
+        onChange={(ms) => {
+          store.state.setState({ [key]: ms });
+          void api.playerCommand({ type: kind === "audio" ? "setAudioDelay" : "setSubtitleDelay", ms });
+        }}
+      />
+    </CompactRows>
+  );
+}
+
 /**
  * Bandwidth cap. Heavier files are transcoded by the server at the chosen
  * bitrate and scaled to the resolution shown; playback restarts where it is.
@@ -371,10 +394,11 @@ export function PlayerMenu({ store, actions, source }: { store: PlayerStore; act
                     ) : (
                       <>
                         <Tracks kind={page} tracks={tracks} />
-                        {page === "audio" && (
+                        {page !== "video" && (
                           <>
                             <div className="mx-3 my-1 h-px bg-white/10" />
-                            <Boost bitstream={bitstream} />
+                            <Delay key={page} store={store} kind={page} />
+                            {page === "audio" && <Boost bitstream={bitstream} />}
                           </>
                         )}
                       </>
